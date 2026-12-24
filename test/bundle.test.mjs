@@ -1,7 +1,8 @@
-// What the consumer of this package relies on: what a publish would ship has
-// exactly one skill bundle, and that bundle declares the name that the consumer's
-// step tells the model to read. Only the packed file list and the one document it
-// names are read. The text of the skill is not judged.
+// What the consumer of this package relies on: the package that packing reports
+// is this package, it has exactly one skill bundle, and that bundle declares the
+// name that the consumer's step tells the model to read. Read here: the packed
+// file list, the package name, and the one document the list names (from the
+// checkout). The text of the skill is not judged.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -28,14 +29,19 @@ const declaredName = (frontMatter) => {
   return scalar?.[1] ?? scalar?.[2] ?? scalar?.[3];
 };
 
-test("the published package has exactly one skill bundle, and it declares its name", () => {
+test("the packed package has exactly one skill bundle, and it declares its name", () => {
   // The bundles are counted in the list that packing reports, so a document that
   // packing itself creates is counted too.
   const output = execFileSync("npm", ["pack", "--dry-run", "--json", "--offline", "--foreground-scripts=false"], { cwd: root, encoding: "utf8" });
-  const [packed] = JSON.parse(output);
-  const documents = packed.files.map((file) => file.path).filter((path) => /^skills\/[^/]+\/SKILL\.md$/.test(path));
+  const packed = JSON.parse(output);
+  // With workspaces switched on, npm reports the workspaces instead of this
+  // package: there must be exactly one entry, and it must be this package.
+  const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  assert.deepEqual(packed.map((entry) => entry.name), [manifest.name]);
+  const documents = packed[0].files.map((file) => file.path).filter((path) => /^skills\/[^/]+\/SKILL\.md$/.test(path));
   assert.deepEqual(documents, [`skills/${NAME}/SKILL.md`]);
-  // The scan reads a front matter block only between two `---` lines with LF endings.
+  // The scan reads a front matter block only when the document opens with a `---`
+  // line, with LF endings, and a later line starts with `---`.
   const frontMatter = /^---\n([\s\S]*?)\n---\n?/.exec(readFileSync(join(root, documents[0]), "utf8"));
   assert.ok(frontMatter, "the document opens with its front matter");
   assert.equal(declaredName(frontMatter[1]), NAME);
