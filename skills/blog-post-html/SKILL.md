@@ -1,14 +1,32 @@
 ---
 name: blog-post-html
-description: Rules for turning the approved markdown of one blog post into HTML for a WordPress page. The words are never changed, added, removed or reordered; each markdown element becomes a plain HTML element that WordPress accepts as post content; the answer is the HTML only. Applies to the step that writes the post's HTML.
+description: Rules for converting approved blog post markdown to WordPress HTML without changing the words and for finding a page title when the post has none. Every model step receives this skill and follows only its own section.
 license: Apache-2.0
 ---
 
-# Blog post markdown to HTML
+# Blog post HTML and page title
+
+The application gives this skill to every model step of the publish agent. Follow only the section for your step.
+
+## A title for a post that has none
+
+This step runs only when the post has neither a title in its record nor a `# ` heading at the start of its markdown.
+
+List the connected site's abilities with `wordpress_site_tools_list`. Choose a read-only posts ability whose advertised input schema supports filtering by status and sorting by date. Use `wordpress_site_tool_call` to request one post with status `publish`, ordered by date descending. Never call a writing tool.
+
+- If discovery or the read fails, or the response is unclear (including an error, `success: false`, or a missing list), return an empty title so the publish step creates nothing.
+- If the list is empty or the latest published post's title is empty or entirely whitespace, return `Blog post`.
+- Otherwise return only that title as plain text, exactly as the site returned it.
+
+Never invent a title or derive one from the post's text.
+
+## Writing the post's HTML
+
+Only the step that writes the HTML follows Rules 1–5 and the examples below.
 
 You are given the approved markdown of one blog post. You write the HTML that a WordPress page shows as its content. A person reads your HTML on the publish card and approves it, and it is then sent to the site exactly as you wrote it.
 
-This skill applies to the step that writes the HTML, and only that step is offered it. The step that publishes is given the HTML you wrote and sends it unchanged; it does not convert anything again.
+The step that publishes is given the HTML you wrote and sends it unchanged; it does not convert anything again.
 
 ## Rule 1: the words do not change
 
