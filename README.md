@@ -4,7 +4,7 @@ The rules a model follows to turn a blog post's approved markdown into HTML for 
 
 **Install:** Install `@cinatra-ai/blog-post-html-skill` in your Cinatra instance. `@cinatra-ai/blog-wordpress-publish-agent` installs it automatically as a declared dependency.
 
-**Usage:** The skill is delivered into a run by the extension that depends on it. You do not invoke it directly. The step that uses it is given the approved markdown of one post and answers the HTML only.
+**Usage:** The skill is delivered into a run by the extension that depends on it. You do not invoke it directly. Every model step receives the skill, but only the HTML step returns HTML, and a separate step uses read-only site tools to look up the latest published post's title only when the new post has no title of its own.
 
 **Configuration:** None. The skill carries no credentials, reads no settings and calls no tools.
 
